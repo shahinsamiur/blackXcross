@@ -1,10 +1,12 @@
 import Sidebar from "../../components/Sidebar";
 import TopBar from "../../components/TopBar";
 import AuthWrapper from "../../components/AuthWrapper";
+import SocketConnector from "../../components/chat/SocketConnector";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthWrapper mode="protected">
+      <SocketConnector />
       <div className="min-h-screen w-full">
         <div className="flex min-h-screen w-full flex-col lg:flex-row">
           <Sidebar />

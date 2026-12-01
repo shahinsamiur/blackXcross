@@ -67,6 +67,36 @@ export const usersApi = api.injectEndpoints({
         { type: "User", id: `${id}-THEORIES` },
       ],
     }),
+    getUserFollowers: builder.query<PublicUser[], string>({
+      query: (id) => `/users/${id}/followers`,
+      transformResponse: (response: ApiResponse<PublicUser[]>) => response.data,
+      providesTags: (result, error, id) => [
+        { type: "User", id: `${id}-FOLLOWERS` },
+      ],
+    }),
+    getUserFollowing: builder.query<PublicUser[], string>({
+      query: (id) => `/users/${id}/following`,
+      transformResponse: (response: ApiResponse<PublicUser[]>) => response.data,
+      providesTags: (result, error, id) => [
+        { type: "User", id: `${id}-FOLLOWING` },
+      ],
+    }),
+    searchUsers: builder.query<PublicUser[], string>({
+      query: (q) => ({ url: "/users/search", params: { q, limit: 8 } }),
+      transformResponse: (response: ApiResponse<PublicUser[]>) => response.data,
+    }),
+    followUser: builder.mutation<void, string>({
+      query: (id) => ({ url: `/users/${id}/follow`, method: "POST" }),
+      invalidatesTags: (result, error, id) => [
+        { type: "User", id: `${id}-FOLLOWERS` },
+      ],
+    }),
+    unfollowUser: builder.mutation<void, string>({
+      query: (id) => ({ url: `/users/${id}/follow`, method: "DELETE" }),
+      invalidatesTags: (result, error, id) => [
+        { type: "User", id: `${id}-FOLLOWERS` },
+      ],
+    }),
     uploadAvatar: builder.mutation<PublicUser, { id: string; file: File }>({
       query: ({ id, file }) => {
         const formData = new FormData();
@@ -99,6 +129,11 @@ export const {
   useGetUserQuery,
   useGetUserCasesQuery,
   useGetUserTheoriesQuery,
+  useGetUserFollowersQuery,
+  useGetUserFollowingQuery,
+  useSearchUsersQuery,
+  useFollowUserMutation,
+  useUnfollowUserMutation,
   useUploadAvatarMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,

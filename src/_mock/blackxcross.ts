@@ -511,6 +511,7 @@ export const sidebarNav = [
   { id: "home", label: "Home", href: "/" },
   { id: "archives", label: "Archives", href: "/archives" },
   { id: "community-hub", label: "Community Hub", href: "/community" },
+  { id: "messages", label: "Messages", href: "/messages" },
   { id: "my-dossier", label: "My Dossier", href: "/my-dossier" },
   { id: "case", label: "Submit a Case", href: "/cases/create" },
 ] as const;

@@ -13,7 +13,7 @@ import type { RootState } from "../state/redux/store";
 export default function AuthInitializer() {
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.auth?.user);
-  const { data, isSuccess, isError, error } = useGetMeQuery(undefined, {
+  const { data, isSuccess, isError } = useGetMeQuery(undefined, {
     skip: !!user,
   });
 
@@ -30,12 +30,10 @@ export default function AuthInitializer() {
   }, [isSuccess, data, dispatch]);
 
   useEffect(() => {
-    if (!isError) return;
-    const status = error && "status" in error ? error.status : undefined;
-    if (status === 401) {
+    if (isError) {
       dispatch(logout());
     }
-  }, [isError, error, dispatch]);
+  }, [isError, dispatch]);
 
   return null;
 }

@@ -19,7 +19,13 @@ import {
 } from "react-icons/fi";
 import GrungeOverlay from "./GrungeOverlay";
 import ProfileAvatar from "./ProfileAvatar";
-
+import NotificationRow from "./notifications/NotificationRow";
+import type { NotificationItem } from "@/src/types/notification";
+import {
+  useGetNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkNotificationReadMutation,
+} from "@/src/state/redux/api/notifications";
 function IconBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
@@ -29,7 +35,6 @@ function IconBadge({ count }: { count: number }) {
   );
 }
 
-const NOTIFICATION_COUNT = 0;
 const MESSAGE_COUNT = 0;
 const NOT_AVAILABLE_LABEL = "This functionality is not available yet";
 
@@ -76,9 +81,24 @@ export default function Header() {
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth,
   );
-  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [logoutMutation] = useLogoutMutation();
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const { data: unreadData } = useGetUnreadCountQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+  const { data: notificationsData } = useGetNotificationsQuery(
+    { page: 1, limit: 5 },
+    {
+      skip: !isAuthenticated || openMenu !== "notifications",
+      refetchOnMountOrArgChange: true,
+    },
+  );
+  const [markNotificationRead] = useMarkNotificationReadMutation();
+  const handleOpenNotification = (notification: NotificationItem) => {
+    if (!notification.isRead) markNotificationRead(notification.id);
+    setOpenMenu(null);
+  };
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -122,7 +142,7 @@ export default function Header() {
               >
                 <FiBell size={16} className="sm:hidden" />
                 <FiBell size={18} className="hidden sm:block" />
-                <IconBadge count={NOTIFICATION_COUNT} />
+                <IconBadge count={unreadData?.count ?? 0} />
               </button>
 
               {openMenu === "notifications" && (
@@ -131,7 +151,21 @@ export default function Header() {
                   footerHref="/notifications"
                   footerLabel="View all notifications"
                 >
-                  <EmptyDropdownState label={NOT_AVAILABLE_LABEL} />
+                  {notificationsData && notificationsData.items.length > 0 ? (
+                    notificationsData.items.map((notification) => (
+                      <div
+                        key={notification.id}
+                        className="border-b border-border p-2 last:border-b-0"
+                      >
+                        <NotificationRow
+                          notification={notification}
+                          onOpen={handleOpenNotification}
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyDropdownState label="No notifications yet." />
+                  )}
                 </DropdownPanel>
               )}
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/src/state/redux/store";
@@ -72,6 +72,8 @@ function EmptyDropdownState({ label }: { label: string }) {
 
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isMessagesPage = pathname.startsWith("/messages");
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth,
@@ -105,9 +107,19 @@ export default function Header() {
     }
   };
   return (
-    <header className="relative bg-background flex-1">
+    <header
+      className={`relative bg-background flex-1 ${
+        isMessagesPage ? "border-b border-border" : ""
+      }`}
+    >
       <GrungeOverlay />
-      <div className="relative flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:flex-row lg:items-start lg:justify-between lg:px-10">
+      <div
+        className={`relative flex flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-start lg:px-10 ${
+          isMessagesPage
+            ? "py-3 lg:justify-end"
+            : "py-6 sm:py-8 lg:justify-between"
+        }`}
+      >
         <div
           ref={containerRef}
           className="relative sm:static flex items-center justify-end gap-3 lg:order-2 lg:shrink-0"
@@ -226,17 +238,19 @@ export default function Header() {
             )}
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-2 lg:order-1 w-full">
-          <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 sm:gap-4  w-full">
-            <Image
-              src="/image/logo.png"
-              alt="BLACK×CROSS"
-              className="h-24 w-auto object-contain xs:h-28 sm:h-32 md:h-36 lg:h-44"
-              width={1000}
-              height={800}
-            />
+        {!isMessagesPage && (
+          <div className="flex min-w-0 flex-col gap-2 lg:order-1 w-full">
+            <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 sm:gap-4  w-full">
+              <Image
+                src="/image/logo.png"
+                alt="BLACK×CROSS"
+                className="h-24 w-auto object-contain xs:h-28 sm:h-32 md:h-36 lg:h-44"
+                width={1000}
+                height={800}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </header>
   );

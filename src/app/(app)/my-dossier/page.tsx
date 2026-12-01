@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useSelector } from "react-redux";
-import { FiEdit3, FiUsers, FiFileText } from "react-icons/fi";
+import {
+  FiEdit3,
+  FiUsers,
+  FiFileText,
+  FiMapPin,
+  FiGlobe,
+  FiMail,
+  FiCalendar,
+} from "react-icons/fi";
 import CaseCard from "../../../components/CaseCard";
 import ProfileAvatar from "../../../components/ProfileAvatar";
 import type { RootState } from "../../../state/redux/store";
@@ -45,8 +53,56 @@ function avatarSrc(
   return src.trim();
 }
 
+function ProfileDetail({
+  icon,
+  label,
+  value,
+  href,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  href?: string;
+}) {
+  const baseClass =
+    "group flex w-full min-w-0 items-center justify-start gap-3 self-stretch justify-self-stretch rounded-lg border border-border bg-background/40 p-3 text-left";
+
+  const content = (
+    <>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/20">
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start text-left">
+        <span className="block text-[10px] leading-none font-semibold tracking-widest text-muted uppercase">
+          {label}
+        </span>
+        <span className="mt-1 block w-full truncate text-left text-sm leading-normal font-normal text-foreground/90">
+          {value}
+        </span>
+      </span>
+    </>
+  );
+
+  if (!href) {
+    return <div className={baseClass}>{content}</div>;
+  }
+
+  const isExternal = href.startsWith("http");
+
+  return (
+    <a
+      href={href}
+      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`${baseClass} transition-colors hover:border-primary/40 hover:bg-primary/5`}
+    >
+      {content}
+    </a>
+  );
+}
+
 export default function DossierPage() {
   const userId = useSelector((state: RootState) => state.auth?.user?.id);
+  const userEmail = useSelector((state: RootState) => state.auth?.user?.email);
 
   const { data: user, isLoading: isUserLoading } = useGetUserQuery(
     userId as string,
@@ -95,6 +151,76 @@ export default function DossierPage() {
           <FiEdit3 size={16} />
           Edit Dossier
         </Link>
+      </section>
+
+      <section className="flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/30 sm:p-6">
+        {isUserLoading ? (
+          <div className="flex animate-pulse flex-col gap-3">
+            <div className="h-6 w-48 rounded bg-muted" />
+            <div className="h-4 w-32 rounded bg-muted" />
+            <div className="h-4 w-full rounded bg-muted" />
+            <div className="h-4 w-3/4 rounded bg-muted" />
+          </div>
+        ) : (
+          <>
+            <div className="flex min-w-0 flex-col items-start gap-2">
+              <h2 className="max-w-full truncate text-xl font-semibold text-foreground sm:text-2xl">
+                {user?.name || "Unnamed Investigator"}
+              </h2>
+              {user?.title && (
+                <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+                  {user.title}
+                </span>
+              )}
+            </div>
+
+            {user?.bio && (
+              <p className="border-l-2 border-primary/40 pl-4 text-sm leading-relaxed text-foreground/80">
+                {user.bio}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 items-stretch justify-items-stretch gap-3 text-left sm:grid-cols-2">
+              {user?.location && (
+                <ProfileDetail
+                  icon={<FiMapPin size={16} />}
+                  label="Location"
+                  value={user.location}
+                />
+              )}
+              {user?.website && (
+                <ProfileDetail
+                  icon={<FiGlobe size={16} />}
+                  label="Website"
+                  value={user.website.replace(/^https?:\/\//, "")}
+                  href={user.website}
+                />
+              )}
+              {userEmail && (
+                <ProfileDetail
+                  icon={<FiMail size={16} />}
+                  label="Email"
+                  value={userEmail}
+                  href={`mailto:${userEmail}`}
+                />
+              )}
+              {user?.createdAt && (
+                <ProfileDetail
+                  icon={<FiCalendar size={16} />}
+                  label="Joined"
+                  value={new Date(user.createdAt).toLocaleDateString(
+                    undefined,
+                    {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    },
+                  )}
+                />
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <section className="flex min-w-0 flex-col gap-4">

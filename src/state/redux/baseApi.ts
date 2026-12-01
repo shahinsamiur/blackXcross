@@ -80,6 +80,8 @@ export const api = createApi({
     "Moderation",
     "Admin",
     "Analytics",
+    "Conversation",
+    "Message",
   ],
   endpoints: () => ({}),
 });

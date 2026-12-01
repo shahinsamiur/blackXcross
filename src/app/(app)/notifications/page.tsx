@@ -1,58 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { FiBell, FiPaperclip, FiMessageCircle, FiMapPin } from "react-icons/fi";
-type NotificationIcon = "attachment" | "message" | "pin";
-interface Notification {
-  id: string;
-  icon: NotificationIcon;
-  text: string;
-  time: string;
-  read: boolean;
-}
-const initialNotifications: Notification[] = [
-  {
-    id: "n1",
-    icon: "attachment",
-    text: "ForensicPhil uploaded new evidence in Hinterkaifeck Murders Revisited",
-    time: "5 min ago",
-    read: false,
-  },
-  {
-    id: "n2",
-    icon: "message",
-    text: "Your theory received 12 new upvotes",
-    time: "1 hour ago",
-    read: false,
-  },
-  {
-    id: "n3",
-    icon: "pin",
-    text: "Alpine Anomaly Team posted an update",
-    time: "3 hours ago",
-    read: true,
-  },
-];
+import { FiBell } from "react-icons/fi";
+import NotificationRow from "@/src/components/notifications/NotificationRow";
+import type { NotificationItem } from "@/src/types/notification";
+import {
+  useDeleteNotificationMutation,
+  useGetNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+} from "@/src/state/redux/api/notifications";
 
-const iconMap = {
-  attachment: FiPaperclip,
-  message: FiMessageCircle,
-  pin: FiMapPin,
-};
+const PAGE_SIZE = 20;
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>(
-    initialNotifications.map((n) => ({ ...n })),
-  );
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const toggleRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)),
-    );
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError } = useGetNotificationsQuery({
+    page,
+    limit: PAGE_SIZE,
+  });
+  const { data: unread } = useGetUnreadCountQuery();
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
+  const [deleteNotification] = useDeleteNotificationMutation();
+
+  const notifications = data?.items ?? [];
+  const totalPages = data?.pagination.totalPages ?? 1;
+  const unreadCount = unread?.count ?? 0;
+
+  const handleOpen = (notification: NotificationItem) => {
+    if (!notification.isRead) markRead(notification.id);
   };
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
+
   return (
     <div className="flex w-full flex-col gap-6 px-4 pb-8 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
@@ -70,58 +50,64 @@ export default function NotificationsPage() {
         {unreadCount > 0 && (
           <button
             type="button"
-            onClick={markAllAsRead}
-            className="text-sm font-medium text-primary hover:underline cursor-pointer"
+            onClick={() => markAllRead()}
+            className="cursor-pointer text-sm font-medium text-primary hover:underline"
           >
             Mark all as read
           </button>
         )}
       </div>
-      {notifications.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {notifications.map((n) => {
-            const Icon = iconMap[n.icon];
-            return (
-              <li
-                key={n.id}
-                onClick={() => toggleRead(n.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleRead(n.id);
-                  }
-                }}
-                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
-                  n.read
-                    ? "border-border bg-card"
-                    : "border-primary/40 bg-card ring-1 ring-primary/20"
-                }`}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background text-primary">
-                  <Icon size={16} />
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="text-sm leading-snug text-foreground/90">
-                    {n.text}
-                  </p>
-                  <span className="text-xs text-muted">{n.time}</span>
-                </div>
-                {!n.read && (
-                  <span
-                    aria-label="Unread"
-                    className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
+
+      {isLoading && (
+        <p className="text-sm text-muted">Loading notifications...</p>
+      )}
+      {isError && (
+        <p className="rounded-lg border border-border bg-card p-6 text-sm text-muted">
+          Could not load notifications.
+        </p>
+      )}
+      {!isLoading && !isError && notifications.length === 0 && (
         <p className="rounded-lg border border-border bg-card p-6 text-sm text-muted">
           You&apos;re all caught up.
         </p>
+      )}
+
+      {notifications.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {notifications.map((notification) => (
+            <li key={notification.id}>
+              <NotificationRow
+                notification={notification}
+                onOpen={handleOpen}
+                onDelete={(item) => deleteNotification(item.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => current - 1)}
+            className="rounded-lg border border-border px-3 py-2 text-sm text-foreground/80 hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="text-xs text-muted">
+            Page {page} of {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((current) => current + 1)}
+            className="rounded-lg border border-border px-3 py-2 text-sm text-foreground/80 hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
       )}
     </div>
   );

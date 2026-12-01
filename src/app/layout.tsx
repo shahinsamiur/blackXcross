@@ -9,6 +9,7 @@ import {
 import "../styles/globals.css";
 import StateWraper from "../state/stateWraper";
 import AuthInitializer from "../components/AuthInitializer";
+
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["500", "600", "700"],

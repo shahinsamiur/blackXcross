@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/state/redux/store";
+import { useGetConversationsQuery } from "@/src/state/redux/api/chat";
 import {
   FiMenu,
   FiX,
@@ -14,21 +15,29 @@ import {
   FiUser,
   FiPlus,
   FiSearch,
+  FiMessageSquare,
 } from "react-icons/fi";
 import { IoBriefcaseSharp } from "react-icons/io5";
-import { myGroups, myContacts, sidebarNav } from "../_mock/blackxcross";
+import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
 const navIcons = {
   home: FiHome,
   archives: FiCalendar,
   "community-hub": FiUsers,
+  messages: FiMessageSquare,
   "my-dossier": FiUser,
   case: IoBriefcaseSharp,
 };
 function SidebarContent() {
   const pathname = usePathname();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-  const [authModalTarget, setAuthModalTarget] = useState<string | null>(null);
+  const { data: conversations = [] } = useGetConversationsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+  const unreadMessages = conversations.reduce(
+    (total, conversation) => total + conversation.unreadCount,
+    0,
+  );
   const handleNavClick = (e: React.MouseEvent, href: string) => {
     if (!isAuthenticated) {
       e.preventDefault();
@@ -55,6 +64,11 @@ function SidebarContent() {
             >
               <Icon size={18} />
               {item.label}
+              {item.id === "messages" && unreadMessages > 0 && (
+                <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-foreground">
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
+                </span>
+              )}
             </Link>
           );
         })}
