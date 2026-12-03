@@ -6,10 +6,8 @@ import { useParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { FiUsers } from "react-icons/fi";
 import type { AppDispatch, RootState } from "@/src/state/redux/store";
-import {
-  chatApi,
-  useGetConversationsQuery,
-} from "@/src/state/redux/api/chat";
+import type { Message } from "@/src/types/chat";
+import { chatApi, useGetConversationsQuery } from "@/src/state/redux/api/chat";
 import { getSocket } from "@/src/lib/socket";
 import { formatMessageTime } from "@/src/utils/chat";
 import ProfileAvatar from "../ProfileAvatar";
@@ -31,14 +29,15 @@ export default function ConversationList() {
 
   useEffect(() => {
     const socket = getSocket();
-    const refresh = () => {
+    const refresh = (message: Message) => {
+      if (message.conversationId === activeId) return;
       dispatch(chatApi.util.invalidateTags(["Conversation"]));
     };
     socket.on("message:new", refresh);
     return () => {
       socket.off("message:new", refresh);
     };
-  }, [dispatch]);
+  }, [dispatch, activeId]);
 
   return (
     <aside
