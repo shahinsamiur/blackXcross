@@ -20,6 +20,7 @@ import {
 import { IoBriefcaseSharp } from "react-icons/io5";
 import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
+import CreateGroupModal from "@/src/components/chat/CreateGroupModal";
 const navIcons = {
   home: FiHome,
   archives: FiCalendar,
@@ -38,11 +39,20 @@ function SidebarContent() {
     (total, conversation) => total + conversation.unreadCount,
     0,
   );
+  const [authModalTarget, setAuthModalTarget] = useState<string | null>(null);
+  const [isCreatingGroup, setIsCreatingGroup] = useState(false);
   const handleNavClick = (e: React.MouseEvent, href: string) => {
     if (!isAuthenticated) {
       e.preventDefault();
       setAuthModalTarget(href);
     }
+  };
+  const handleCreateGroupClick = () => {
+    if (!isAuthenticated) {
+      setAuthModalTarget("/messages");
+      return;
+    }
+    setIsCreatingGroup(true);
   };
 
   return (
@@ -82,8 +92,8 @@ function SidebarContent() {
           <button
             type="button"
             aria-label="Create group"
-            disabled
-            className="cursor-not-allowed text-gray-600"
+            onClick={handleCreateGroupClick}
+            className="text-muted hover:text-primary"
           >
             <FiPlus size={16} />
           </button>
@@ -126,8 +136,8 @@ function SidebarContent() {
 
       <button
         type="button"
-        disabled
-        className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-gray-800 bg-[#3d0a12]/40 px-4 py-2.5 text-sm font-medium text-gray-500"
+        onClick={handleCreateGroupClick}
+        className="flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground/80 hover:border-primary/40 hover:text-primary"
       >
         <FiPlus size={16} />
         Start New Group
@@ -146,6 +156,10 @@ function SidebarContent() {
           onClose={() => setAuthModalTarget(null)}
           targetPath={authModalTarget}
         />
+      )}
+
+      {isCreatingGroup && (
+        <CreateGroupModal onClose={() => setIsCreatingGroup(false)} />
       )}
     </div>
   );
