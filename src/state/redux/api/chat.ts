@@ -3,12 +3,18 @@ import type { ApiResponse } from "./groups";
 import { getSocket } from "@/src/lib/socket";
 import type { RootState } from "@/src/state/redux/store";
 import type {
+  AddGroupMembersArgs,
   ChatSearchUser,
+  CommunityGroup,
   Conversation,
   CreateConversationArgs,
+  CreateGroupArgs,
+  GroupMemberArgs,
   Message,
   ReadPayload,
   SendMessageArgs,
+  UpdateGroupArgs,
+  UpdateMemberRoleArgs,
 } from "@/src/types/chat";
 
 interface ListResponse<T> {
@@ -25,6 +31,101 @@ export const chatApi = api.injectEndpoints({
     }),
     createConversation: builder.mutation<Conversation, CreateConversationArgs>({
       query: (body) => ({ url: "/conversations", method: "POST", body }),
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    createGroup: builder.mutation<Conversation, CreateGroupArgs>({
+      query: ({ name, memberIds, isPrivate, avatar }) => {
+        const body = new FormData();
+        body.append("name", name);
+        body.append("isPrivate", String(isPrivate));
+        memberIds.forEach((id) => body.append("memberIds", id));
+        if (avatar) body.append("avatar", avatar);
+        return { url: "/conversations/groups", method: "POST", body };
+      },
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    updateGroup: builder.mutation<Conversation, UpdateGroupArgs>({
+      query: ({
+        conversationId,
+        name,
+        onlyAdminsCanAddMembers,
+        isPrivate,
+        avatar,
+      }) => {
+        const body = new FormData();
+        if (name !== undefined) body.append("name", name);
+        if (onlyAdminsCanAddMembers !== undefined) {
+          body.append(
+            "onlyAdminsCanAddMembers",
+            String(onlyAdminsCanAddMembers),
+          );
+        }
+        if (isPrivate !== undefined)
+          body.append("isPrivate", String(isPrivate));
+        if (avatar) body.append("avatar", avatar);
+        return {
+          url: `/conversations/${conversationId}`,
+          method: "PATCH",
+          body,
+        };
+      },
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    deleteGroupChat: builder.mutation<void, string>({
+      query: (conversationId) => ({
+        url: `/conversations/${conversationId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Conversation"],
+    }),
+    addGroupMembers: builder.mutation<Conversation, AddGroupMembersArgs>({
+      query: ({ conversationId, memberIds }) => ({
+        url: `/conversations/${conversationId}/members`,
+        method: "POST",
+        body: { memberIds },
+      }),
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    removeGroupMember: builder.mutation<Conversation, GroupMemberArgs>({
+      query: ({ conversationId, userId }) => ({
+        url: `/conversations/${conversationId}/members/${userId}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    updateMemberRole: builder.mutation<Conversation, UpdateMemberRoleArgs>({
+      query: ({ conversationId, userId, role }) => ({
+        url: `/conversations/${conversationId}/members/${userId}`,
+        method: "PATCH",
+        body: { role },
+      }),
+      transformResponse: (response: ApiResponse<Conversation>) => response.data,
+      invalidatesTags: ["Conversation"],
+    }),
+    leaveGroup: builder.mutation<void, string>({
+      query: (conversationId) => ({
+        url: `/conversations/${conversationId}/leave`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Conversation"],
+    }),
+    getCommunityGroups: builder.query<CommunityGroup[], void>({
+      query: () => "/conversations/community-groups",
+      transformResponse: (
+        response: ApiResponse<ListResponse<CommunityGroup>>,
+      ) => response.data.items,
+      providesTags: ["Conversation"],
+    }),
+    joinGroup: builder.mutation<Conversation, string>({
+      query: (conversationId) => ({
+        url: `/conversations/${conversationId}/join`,
+        method: "POST",
+      }),
       transformResponse: (response: ApiResponse<Conversation>) => response.data,
       invalidatesTags: ["Conversation"],
     }),
@@ -165,6 +266,15 @@ export const {
   useGetConversationsQuery,
   useSearchChatUsersQuery,
   useCreateConversationMutation,
+  useCreateGroupMutation,
+  useUpdateGroupMutation,
+  useDeleteGroupChatMutation,
+  useAddGroupMembersMutation,
+  useRemoveGroupMemberMutation,
+  useUpdateMemberRoleMutation,
+  useLeaveGroupMutation,
+  useJoinGroupMutation,
+  useGetCommunityGroupsQuery,
   useGetMessagesQuery,
   useSendMessageMutation,
   useMarkMessageReadMutation,
