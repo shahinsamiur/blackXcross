@@ -21,6 +21,7 @@ import { IoBriefcaseSharp } from "react-icons/io5";
 import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
 import CreateGroupModal from "@/src/components/chat/CreateGroupModal";
+import ProfileAvatar from "@/src/components/ProfileAvatar";
 const navIcons = {
   home: FiHome,
   archives: FiCalendar,
@@ -38,6 +39,9 @@ function SidebarContent() {
   const unreadMessages = conversations.reduce(
     (total, conversation) => total + conversation.unreadCount,
     0,
+  );
+  const groups = conversations.filter(
+    (conversation) => conversation.type === "GROUP",
   );
   const [authModalTarget, setAuthModalTarget] = useState<string | null>(null);
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
@@ -98,9 +102,41 @@ function SidebarContent() {
             <FiPlus size={16} />
           </button>
         </div>
-        <p className="px-1 text-sm text-gray-500">
-          This functionality is not available yet
-        </p>
+        {groups.length === 0 ? (
+          <p className="px-1 text-sm text-gray-500">
+            {isAuthenticated
+              ? "You haven't joined any groups yet."
+              : "Log in to see your groups."}
+          </p>
+        ) : (
+          <ul className="flex w-full flex-col gap-1">
+            {groups.map((group) => {
+              const href = `/messages/${group.id}`;
+              const isActive = pathname === href;
+              return (
+                <li key={group.id} className="w-full">
+                  <Link
+                    href={href}
+                    className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "border-transparent border-l-primary bg-[linear-gradient(90deg,rgba(196,30,58,0.25),transparent)] text-red-400"
+                        : "border-transparent text-gray-400 hover:bg-primary/10 hover:text-white"
+                    }`}
+                  >
+                    <ProfileAvatar
+                      src={group.avatarUrl ?? ""}
+                      alt={group.name ?? "Group"}
+                      size={28}
+                    />
+                    <span className="truncate">
+                      {group.name ?? "Group chat"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="flex flex-col gap-3">
