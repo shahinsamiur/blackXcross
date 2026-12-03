@@ -2,27 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiInfo } from "react-icons/fi";
 import type { RootState } from "@/src/state/redux/store";
 import {
   useGetConversationsQuery,
   useGetMessagesQuery,
   useMarkMessageReadMutation,
 } from "@/src/state/redux/api/chat";
+import { getSocket } from "@/src/lib/socket";
 import { useTypingIndicator } from "@/src/hooks";
+import type { ConversationEventPayload } from "@/src/types/chat";
 import { formatMessageTime } from "@/src/utils/chat";
 import ProfileAvatar from "../ProfileAvatar";
 import { ImageLightbox } from "../case/ImageLightbox";
 import ChatImage from "./ChatImage";
+import GroupInfoPanel from "./GroupInfoPanel";
 import PresenceDot from "./PresenceDot";
 import MessageInput from "./MessageInput";
 
 const DEFAULT_AVATAR = "/image/default-avatar.svg";
+const FORMER_MEMBER_NAME = "Former member";
 
 export default function MessageThread() {
   const { conversationId } = useParams<{ conversationId: string }>();
+  const router = useRouter();
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const { data: conversations = [] } = useGetConversationsQuery();
   const {
@@ -33,14 +38,21 @@ export default function MessageThread() {
   const [markMessageRead] = useMarkMessageReadMutation();
   const typingUserIds = useTypingIndicator(conversationId);
   const endRef = useRef<HTMLDivElement>(null);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<{
     url: string;
     filename: string;
   } | null>(null);
 
-  const other = conversations
-    .find((conversation) => conversation.id === conversationId)
-    ?.participants.find((participant) => participant.id !== userId);
+  const conversation = conversations.find(
+    (item) => item.id === conversationId,
+  );
+  const isGroup = conversation?.type === "GROUP";
+  const other = isGroup
+    ? undefined
+    : conversation?.participants.find(
+        (participant) => participant.id !== userId,
+      );
 
   const lastIncomingUnreadId = [...messages]
     .reverse()
@@ -48,7 +60,14 @@ export default function MessageThread() {
   const lastOwnMessage = [...messages]
     .reverse()
     .find((message) => message.senderId === userId);
-  const isOtherTyping = typingUserIds.some((id) => id !== userId);
+  const typingNames = typingUserIds
+    .filter((id) => id !== userId)
+    .map(
+      (id) =>
+        conversation?.participants.find((participant) => participant.id === id)
+          ?.username ?? "Someone",
+    );
+  const isOtherTyping = typingNames.length > 0;
 
   useEffect(() => {
     if (lastIncomingUnreadId) markMessageRead(lastIncomingUnreadId);
@@ -57,6 +76,19 @@ export default function MessageThread() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, isOtherTyping]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    const handleRemoved = (payload: ConversationEventPayload) => {
+      if (payload.conversationId === conversationId) {
+        router.replace("/messages");
+      }
+    };
+    socket.on("conversation:removed", handleRemoved);
+    return () => {
+      socket.off("conversation:removed", handleRemoved);
+    };
+  }, [conversationId, router]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -68,6 +100,38 @@ export default function MessageThread() {
         >
           <FiArrowLeft size={18} />
         </Link>
+        {isGroup && conversation && (
+          <>
+            <button
+              type="button"
+              aria-label="Open group info"
+              onClick={() => setIsInfoOpen(true)}
+              className="group flex min-w-0 flex-1 items-center gap-3 text-left"
+            >
+              <ProfileAvatar
+                src={conversation.avatarUrl ?? DEFAULT_AVATAR}
+                alt={conversation.name ?? "Group"}
+                size={36}
+              />
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-semibold text-foreground/90 transition-colors group-hover:text-primary">
+                  {conversation.name ?? "Group chat"}
+                </h2>
+                <p className="text-xs text-muted">
+                  {conversation.participants.length} members
+                </p>
+              </div>
+            </button>
+            <button
+              type="button"
+              aria-label="Group info"
+              onClick={() => setIsInfoOpen(true)}
+              className="text-muted hover:text-primary"
+            >
+              <FiInfo size={18} />
+            </button>
+          </>
+        )}
         {other && (
           <Link
             href={`/members/${other.id}`}
@@ -108,23 +172,50 @@ export default function MessageThread() {
               const isSending = message.status === "sending";
               const imageUrl =
                 message.messageType === "IMAGE" ? message.attachmentUrl : null;
+              const previousMessage = messages[index - 1];
               const nextMessage = messages[index + 1];
               const showTime =
                 !nextMessage ||
                 nextMessage.senderId !== message.senderId ||
                 formatMessageTime(nextMessage.createdAt) !==
                   formatMessageTime(message.createdAt);
+              const showSender = isGroup && !isOwn;
+              const sender = showSender
+                ? conversation?.participants.find(
+                    (participant) => participant.id === message.senderId,
+                  )
+                : undefined;
+              const isFirstOfRun =
+                !previousMessage || previousMessage.senderId !== message.senderId;
+              const isLastOfRun =
+                !nextMessage || nextMessage.senderId !== message.senderId;
 
               return (
                 <li
                   key={message.id}
                   className={`flex w-full ${showTime ? "mb-2" : ""}`}
                 >
+                  {showSender && (
+                    <div className="mr-2 w-7 shrink-0 self-end">
+                      {isLastOfRun && (
+                        <ProfileAvatar
+                          src={sender?.avatarUrl ?? DEFAULT_AVATAR}
+                          alt={sender?.username ?? FORMER_MEMBER_NAME}
+                          size={28}
+                        />
+                      )}
+                    </div>
+                  )}
                   <div
                     className={`flex max-w-[80%] flex-col ${
                       isOwn ? "ml-auto items-end" : "mr-auto items-start"
                     }`}
                   >
+                    {showSender && isFirstOfRun && (
+                      <span className="mb-0.5 px-1 text-xs text-muted">
+                        {sender?.username ?? FORMER_MEMBER_NAME}
+                      </span>
+                    )}
                     <div
                       className={`overflow-hidden whitespace-pre-wrap wrap-break-word rounded-2xl text-sm ${
                         imageUrl ? "p-1" : "px-3.5 py-2"
@@ -166,7 +257,8 @@ export default function MessageThread() {
                         {isSending
                           ? "Sending…"
                           : formatMessageTime(message.createdAt)}
-                        {message.id === lastOwnMessage?.id &&
+                        {!isGroup &&
+                          message.id === lastOwnMessage?.id &&
                           message.readAt &&
                           " · Seen"}
                       </span>
@@ -179,7 +271,8 @@ export default function MessageThread() {
         )}
         {isOtherTyping && (
           <p className="mt-3 text-xs italic text-muted">
-            {other?.username ?? "Someone"} is typing...
+            {typingNames.join(", ")} {typingNames.length > 1 ? "are" : "is"}{" "}
+            typing...
           </p>
         )}
         <div ref={endRef} />
@@ -193,6 +286,13 @@ export default function MessageThread() {
         <ImageLightbox
           image={lightboxImage}
           onClose={() => setLightboxImage(null)}
+        />
+      )}
+
+      {isInfoOpen && isGroup && conversation && (
+        <GroupInfoPanel
+          conversation={conversation}
+          onClose={() => setIsInfoOpen(false)}
         />
       )}
     </div>
