@@ -4,7 +4,10 @@ export type NotificationKind =
   | "REPLY"
   | "UPVOTE"
   | "MESSAGE"
-  | "GROUP_ACTIVITY";
+  | "GROUP_ACTIVITY"
+  | "CASE_SUBMITTED"
+  | "CASE_APPROVED"
+  | "CASE_REJECTED";
 
 export interface NotificationActor {
   id: string;

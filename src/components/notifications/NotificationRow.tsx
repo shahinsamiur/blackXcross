@@ -3,12 +3,15 @@
 import Link from "next/link";
 import {
   FiBell,
+  FiCheckCircle,
+  FiFileText,
   FiMail,
   FiMessageCircle,
   FiThumbsUp,
   FiUserPlus,
   FiUsers,
   FiX,
+  FiXCircle,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import ProfileAvatar from "@/src/components/ProfileAvatar";
@@ -29,8 +32,16 @@ const ICON_BY_TYPE: Record<NotificationKind, IconType> = {
   UPVOTE: FiThumbsUp,
   MESSAGE: FiMail,
   GROUP_ACTIVITY: FiUsers,
+  CASE_SUBMITTED: FiFileText,
+  CASE_APPROVED: FiCheckCircle,
+  CASE_REJECTED: FiXCircle,
 };
 
+const SYSTEM_NOTIFICATION_TYPES: NotificationKind[] = [
+  "CASE_SUBMITTED",
+  "CASE_APPROVED",
+  "CASE_REJECTED",
+];
 export default function NotificationRow({
   notification,
   onOpen,
@@ -42,7 +53,11 @@ export default function NotificationRow({
 }) {
   const Icon = ICON_BY_TYPE[notification.type] ?? FiBell;
   const actorName =
-    notification.actor?.name || notification.actor?.username || "Someone";
+    notification.actor?.name ||
+    notification.actor?.username ||
+    (SYSTEM_NOTIFICATION_TYPES.includes(notification.type)
+      ? "BLACK×CROSS"
+      : "Someone");
 
   return (
     <div
