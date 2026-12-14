@@ -7,6 +7,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/src/state/redux/store";
 import { logout } from "@/src/state/redux/slices/authSlice";
 import { useLogoutMutation } from "@/src/state/redux/api/auth";
+import {
+  useGetNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+} from "@/src/state/redux/api/notifications";
 import Image from "next/image";
 import {
   FiBell,
@@ -19,17 +25,20 @@ import {
 } from "react-icons/fi";
 import GrungeOverlay from "./GrungeOverlay";
 import ProfileAvatar from "./ProfileAvatar";
+import NotificationRow from "./notifications/NotificationRow";
+import type { NotificationItem } from "@/src/types/notification";
+
+const RECENT_NOTIFICATIONS_LIMIT = 5;
 
 function IconBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#9b1b30] px-1 text-[11px] font-semibold text-white">
-      {count}
+      {count > 99 ? "99+" : count}
     </span>
   );
 }
 
-const NOTIFICATION_COUNT = 0;
 const MESSAGE_COUNT = 0;
 const NOT_AVAILABLE_LABEL = "This functionality is not available yet";
 
@@ -81,6 +90,19 @@ export default function Header() {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [logoutMutation] = useLogoutMutation();
+  const { data: unread } = useGetUnreadCountQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+  const { data: recent } = useGetNotificationsQuery(
+    { page: 1, limit: RECENT_NOTIFICATIONS_LIMIT },
+    { skip: !isAuthenticated || openMenu !== "notifications" },
+  );
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
+
+  const unreadNotifications = unread?.count ?? 0;
+  const recentNotifications = recent?.items ?? [];
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -95,6 +117,10 @@ export default function Header() {
   }, []);
   const toggleMenu = (menu: OpenMenu) => {
     setOpenMenu((current) => (current === menu ? null : menu));
+  };
+  const handleOpenNotification = (notification: NotificationItem) => {
+    if (!notification.isRead) markRead(notification.id);
+    setOpenMenu(null);
   };
   const handleLogout = async () => {
     try {
@@ -134,7 +160,7 @@ export default function Header() {
               >
                 <FiBell size={16} className="sm:hidden" />
                 <FiBell size={18} className="hidden sm:block" />
-                <IconBadge count={NOTIFICATION_COUNT} />
+                <IconBadge count={unreadNotifications} />
               </button>
 
               {openMenu === "notifications" && (
@@ -143,7 +169,29 @@ export default function Header() {
                   footerHref="/notifications"
                   footerLabel="View all notifications"
                 >
-                  <EmptyDropdownState label={NOT_AVAILABLE_LABEL} />
+                  {unreadNotifications > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => markAllRead()}
+                      className="w-full cursor-pointer border-b border-border px-4 py-2 text-right text-xs font-medium text-primary hover:bg-background"
+                    >
+                      Mark all as read
+                    </button>
+                  )}
+                  {recentNotifications.length === 0 ? (
+                    <EmptyDropdownState label="You're all caught up." />
+                  ) : (
+                    <ul className="flex flex-col gap-2 p-2">
+                      {recentNotifications.map((notification) => (
+                        <li key={notification.id}>
+                          <NotificationRow
+                            notification={notification}
+                            onOpen={handleOpenNotification}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </DropdownPanel>
               )}
             </div>

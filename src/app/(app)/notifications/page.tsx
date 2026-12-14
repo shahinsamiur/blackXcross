@@ -34,7 +34,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-6 px-4 pb-8 sm:px-6 lg:px-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-8 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <FiBell size={18} className="text-muted" />
@@ -73,9 +73,9 @@ export default function NotificationsPage() {
       )}
 
       {notifications.length > 0 && (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex w-full flex-col gap-2">
           {notifications.map((notification) => (
-            <li key={notification.id}>
+            <li key={notification.id} className="w-full">
               <NotificationRow
                 notification={notification}
                 onOpen={handleOpen}

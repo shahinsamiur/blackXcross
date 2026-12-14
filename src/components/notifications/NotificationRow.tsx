@@ -61,7 +61,7 @@ export default function NotificationRow({
 
   return (
     <div
-      className={`flex items-start rounded-lg border bg-card ${
+      className={`flex w-full items-start rounded-lg border bg-card ${
         notification.isRead
           ? "border-border"
           : "border-primary/40 ring-1 ring-primary/20"

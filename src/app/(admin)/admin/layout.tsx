@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { adminNav } from "../../../_mock/admin";
 import AdminGuard from "../../../components/AdminGuard";
+import BrandLogo from "../../../components/ui/BrandLogo";
 function AdminShell({
   children,
 }: {
@@ -16,9 +17,12 @@ function AdminShell({
   return (
     <div className="flex min-h-screen w-full flex-col sm:flex-row">
       <header className="flex h-16 items-center justify-between border-b border-border bg-card px-4 sm:hidden">
-        <span className="text-sm font-bold tracking-wide text-primary uppercase">
-          Admin Panel
-        </span>
+        <div className="flex items-center gap-3">
+          <BrandLogo href="/admin/dashboard" className="h-10 w-auto" />
+          <span className="text-[10px] font-bold tracking-widest text-primary uppercase">
+            Admin
+          </span>
+        </div>
         <button
           type="button"
           aria-label="Toggle navigation menu"
@@ -38,9 +42,7 @@ function AdminShell({
           />
           <aside className="relative z-50 flex h-full w-[85%] max-w-xs flex-col border-r border-border bg-background shadow-xl">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
-              <span className="text-sm font-bold tracking-wide text-primary uppercase">
-                Admin Panel
-              </span>
+              <BrandLogo href="/admin/dashboard" className="h-10 w-auto" />
               <button
                 type="button"
                 aria-label="Close navigation"
@@ -75,8 +77,9 @@ function AdminShell({
         </div>
       )}
       <aside className="hidden w-60 shrink-0 flex-col gap-1 border-r border-border bg-card px-4 py-6 sm:flex">
-        <div className="mb-6 px-2">
-          <span className="text-sm font-bold tracking-wide text-primary uppercase">
+        <div className="mb-6 flex flex-col gap-2 border-b border-border px-2 pb-5">
+          <BrandLogo href="/admin/dashboard" className="h-auto w-full max-w-44" />
+          <span className="text-[10px] font-bold tracking-widest text-primary uppercase">
             Admin Panel
           </span>
         </div>
