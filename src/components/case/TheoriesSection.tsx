@@ -106,7 +106,8 @@ export function TheoriesSection({ caseId, canInteract }: TheoriesSectionProps) {
       setContent("");
     } catch (err) {
       console.error("Failed to create theory:", err);
-      alert("Failed to submit theory. Please try again.");
+      const message = (err as { data?: { message?: string } }).data?.message;
+      alert(message ?? "Failed to submit theory. Please try again.");
     }
   };
   return (
@@ -263,7 +264,8 @@ function CommentThread({
       setContent("");
     } catch (err) {
       console.error("Failed to post comment:", err);
-      alert("Failed to post comment. Please try again.");
+      const message = (err as { data?: { message?: string } }).data?.message;
+      alert(message ?? "Failed to submit theory. Please try again.");
     }
   };
   return (
@@ -443,7 +445,8 @@ function CommentRow({
       setReplyOpen(false);
     } catch (err) {
       console.error("Failed to post reply:", err);
-      alert("Failed to post reply. Please try again.");
+      const message = (err as { data?: { message?: string } }).data?.message;
+      alert(message ?? "Failed to submit theory. Please try again.");
     }
   };
   return (

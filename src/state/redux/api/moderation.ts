@@ -33,6 +33,11 @@ export interface ModerationItem {
   fileUrl: string | null;
   createdAt: string;
   updatedAt: string;
+  target?: {
+    title?: string | null;
+    content?: string | null;
+    description?: string | null;
+  } | null;
 }
 
 export const moderationApi = api.injectEndpoints({

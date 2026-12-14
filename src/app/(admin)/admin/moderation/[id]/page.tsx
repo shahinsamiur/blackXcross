@@ -107,7 +107,21 @@ export default function AdminModerationDetailPage() {
             </p>
           </div>
         </div>
-
+        {item.target && (
+          <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-background p-4">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Flagged Content
+            </span>
+            {item.target.title && (
+              <p className="text-sm font-semibold text-foreground/90">
+                {item.target.title}
+              </p>
+            )}
+            <p className="whitespace-pre-wrap text-sm text-foreground/80">
+              {item.target.content ?? item.target.description}
+            </p>
+          </div>
+        )}
         {item.status === "PENDING" && (
           <div className="flex flex-wrap gap-3 border-t border-border pt-5">
             <button
