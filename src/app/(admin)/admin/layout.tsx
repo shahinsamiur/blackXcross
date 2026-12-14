@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { adminNav } from "../../../_mock/admin";
-
-export default function AdminLayout({
+import AdminGuard from "../../../components/AdminGuard";
+function AdminShell({
   children,
 }: {
   children: React.ReactNode;
@@ -100,5 +100,17 @@ export default function AdminLayout({
       </aside>
       <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
+  );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminGuard>
+      <AdminShell>{children}</AdminShell>
+    </AdminGuard>
   );
 }
