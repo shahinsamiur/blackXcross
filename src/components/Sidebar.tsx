@@ -22,6 +22,7 @@ import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
 import CreateGroupModal from "@/src/components/chat/CreateGroupModal";
 import ProfileAvatar from "@/src/components/ProfileAvatar";
+import BrandLogo from "@/src/components/ui/BrandLogo";
 const navIcons = {
   home: FiHome,
   archives: FiCalendar,
@@ -215,17 +216,12 @@ export default function Sidebar() {
         >
           {mobileOpen ? <FiX size={22} /> : <FiMenu size={22} />}
         </button>
-        <span className="text-base font-black tracking-wide text-white sm:text-lg">
-          BLACK×CROSS
-        </span>
+        <BrandLogo className="h-10 w-auto" />
       </div>
 
       <aside className="hidden w-64 shrink-0 border-r border-[#3d0a12]/40 bg-card lg:flex lg:flex-col xl:w-72">
         <div className="flex h-20 items-center gap-3 border-b border-[#3d0a12]/30 px-6">
-          {/* <FiMenu size={20} className="text-muted" /> */}
-          <span className="text-xl font-black tracking-wide text-white">
-            BLACKXCROSS
-          </span>
+          <BrandLogo className="h-14 w-auto" />
         </div>
         <SidebarContent />
       </aside>
@@ -240,9 +236,7 @@ export default function Sidebar() {
           />
           <aside className="relative z-50 flex h-full w-[85%] max-w-xs flex-col border-r border-[#3d0a12]/40 bg-card sm:w-80 md:w-96">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#3d0a12]/30 px-4 sm:h-20 sm:px-6">
-              <span className="text-base font-black tracking-wide text-white sm:text-lg">
-                BLACK×CROSS
-              </span>
+              <BrandLogo className="h-10 w-auto" />
               <button
                 type="button"
                 aria-label="Close navigation"
