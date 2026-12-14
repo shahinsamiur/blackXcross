@@ -50,7 +50,10 @@ export default function Home() {
     const source = (data?.recentCases ?? []) as DashboardCase[];
     const q = query.trim().toLowerCase();
     const showAll = !caseFilter || caseFilter === caseFilters[0];
-    const wanted = caseFilter.toLowerCase().replace(/\s*case\s*/g, "").trim();
+    const wanted = caseFilter
+      .toLowerCase()
+      .replace(/\s*case\s*/g, "")
+      .trim();
 
     return source
       .filter((item) => {
@@ -85,7 +88,7 @@ export default function Home() {
           activities={data?.recentActivity || []}
           isLoading={isLoading}
         />
-               <InvestigationsMap stats={data?.stats} />
+        <InvestigationsMap stats={data?.stats} />
         <TrendingTheories
           theories={data?.trendingTheories || []}
           isLoading={isLoading}
