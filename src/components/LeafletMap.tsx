@@ -6,8 +6,8 @@ import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { CaseMarker } from "../hooks/useCaseMarkers";
-
 const TILE_KEEP_BUFFER = 4;
+const TILE_UPDATE_INTERVAL_MS = 100;
 
 const pinIcon = L.divIcon({
   className: "",
@@ -95,8 +95,10 @@ export default function LeafletMap({ markers = [] }: LeafletMapProps) {
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
-        className="filter-[invert(1)_hue-rotate(180deg)_brightness(0.9)_contrast(0.9)]"
+        className="will-change-transform filter-[invert(1)_hue-rotate(180deg)_brightness(0.9)_contrast(0.9)]"
         keepBuffer={TILE_KEEP_BUFFER}
+        updateWhenIdle={false}
+        updateInterval={TILE_UPDATE_INTERVAL_MS}
         updateWhenZooming={false}
         noWrap
       />
