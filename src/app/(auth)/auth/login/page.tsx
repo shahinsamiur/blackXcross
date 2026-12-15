@@ -12,6 +12,7 @@ import { loginSchema } from "../../../../validations/login.schema";
 import { useLoginMutation } from "../../../../state/redux/api/auth";
 import { setCredentials } from "../../../../state/redux/slices/authSlice";
 import PasswordInput from "../../../../components/ui/PasswordInput";
+import SocialAuthButtons from "../../../../components/auth/SocialAuthButtons";
 const initialValues = { email: "", password: "" };
 function LoginContent() {
   const router = useRouter();
@@ -137,8 +138,13 @@ function LoginContent() {
           {isLoggingIn ? "Logging in..." : "Log In"}
         </Button>
 
+        <SocialAuthButtons
+          redirectPath={searchParams.get("redirect") || "/"}
+          onError={(message) => setMultipleErrors({ general: message })}
+        />
+
         <p className="text-center text-sm text-muted">
-          Don&apos;t have an account?{" "}
+          Don&apos;t have an account?
           <Link
             href="/auth/register"
             className="font-medium text-primary hover:opacity-80"

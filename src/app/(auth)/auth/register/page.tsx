@@ -10,6 +10,7 @@ import { useFormErrors } from "../../../../hooks/useFormErrors";
 import { registerSchema } from "../../../../validations/register.schema";
 import { useRegisterMutation } from "../../../../state/redux/api/auth";
 import PasswordInput from "../../../../components/ui/PasswordInput";
+import SocialAuthButtons from "../../../../components/auth/SocialAuthButtons";
 
 const initialValues = {
   name: "",
@@ -169,6 +170,9 @@ export default function RegisterPage() {
           <FiUserPlus size={16} />
           {isRegistering ? "Creating account..." : "Create Account"}
         </Button>
+        <SocialAuthButtons
+          onError={(message) => setMultipleErrors({ general: message })}
+        />
         <p className="text-center text-sm text-muted">
           Already have an account?
           <Link

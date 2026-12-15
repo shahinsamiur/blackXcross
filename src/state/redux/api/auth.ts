@@ -25,7 +25,13 @@ export interface LoginResponse {
   token: string;
   refreshToken?: string;
 }
+export interface GoogleLoginRequest {
+  idToken: string;
+}
 
+export interface FacebookLoginRequest {
+  accessToken: string;
+}
 export interface RegisterRequest {
   name: string;
   email: string;
@@ -115,6 +121,22 @@ export const authApi = api.injectEndpoints({
       }),
       invalidatesTags: ["User"],
     }),
+        googleLogin: builder.mutation<LoginResponse, GoogleLoginRequest>({
+      query: (data) => ({
+        url: "/auth/google",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    facebookLogin: builder.mutation<LoginResponse, FacebookLoginRequest>({
+      query: (data) => ({
+        url: "/auth/facebook",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["User"],
+    }),
   }),
   overrideExisting: false,
 });
@@ -126,5 +148,7 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useVerifyEmailMutation,
-  useLogoutMutation, // Fix: Export new hook
+  useLogoutMutation,
+  useGoogleLoginMutation,
+  useFacebookLoginMutation,
 } = authApi;
