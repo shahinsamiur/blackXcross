@@ -53,7 +53,7 @@ export interface ResetPasswordRequest {
 }
 
 export interface VerifyEmailRequest {
-  code: string;
+  token: string;
 }
 
 export const authApi = api.injectEndpoints({
@@ -95,10 +95,10 @@ export const authApi = api.injectEndpoints({
       }),
     }),
     resetPassword: builder.mutation<{ message: string }, ResetPasswordRequest>({
-      query: (data) => ({
+      query: ({ token, password }) => ({
         url: "/auth/reset-password",
         method: "POST",
-        body: data,
+        body: { token, newPassword: password },
       }),
     }),
     verifyEmail: builder.mutation<{ message: string }, VerifyEmailRequest>({
