@@ -47,6 +47,8 @@ export const baseQueryWithReauth: BaseQueryFn<
   const url = typeof args === "string" ? args : args.url;
   if (
     url.includes("/auth/login") ||
+    url.includes("/auth/google") ||
+    url.includes("/auth/facebook") ||
     url.includes("/auth/refresh") ||
     url.includes("/auth/logout")
   ) {
