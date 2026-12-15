@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { FiPlus, FiMinus, FiCrosshair } from "react-icons/fi";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { CaseMarker } from "../hooks/useCaseMarkers";
+
+const TILE_KEEP_BUFFER = 4;
 
 const pinIcon = L.divIcon({
   className: "",
@@ -12,6 +15,29 @@ const pinIcon = L.divIcon({
   iconSize: [28, 36],
   iconAnchor: [14, 36],
 });
+
+function MapResizeHandler() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() =>
+        map.invalidateSize({ animate: false }),
+      );
+    });
+    observer.observe(container);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [map]);
+
+  return null;
+}
 
 function MapControls() {
   const map = useMap();
@@ -64,16 +90,20 @@ export default function LeafletMap({ markers = [] }: LeafletMapProps) {
       zoomControl={false}
       attributionControl={false}
       className="h-full w-full bg-background"
+      style={{ background: "var(--background)" }}
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
         className="filter-[invert(1)_hue-rotate(180deg)_brightness(0.9)_contrast(0.9)]"
+        keepBuffer={TILE_KEEP_BUFFER}
+        updateWhenZooming={false}
         noWrap
       />
       {markers.map((marker) => (
         <Marker key={marker.id} position={marker.position} icon={pinIcon} />
       ))}
+      <MapResizeHandler />
       <MapControls />
     </MapContainer>
   );
