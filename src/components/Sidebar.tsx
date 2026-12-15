@@ -31,7 +31,12 @@ const navIcons = {
   "my-dossier": FiUser,
   case: IoBriefcaseSharp,
 };
-function SidebarContent() {
+
+interface SidebarContentProps {
+  onNavigate?: () => void;
+}
+
+function SidebarContent({ onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const { data: conversations = [] } = useGetConversationsQuery(undefined, {
@@ -50,7 +55,9 @@ function SidebarContent() {
     if (!isAuthenticated) {
       e.preventDefault();
       setAuthModalTarget(href);
+      return;
     }
+    onNavigate?.();
   };
   const handleCreateGroupClick = () => {
     if (!isAuthenticated) {
@@ -118,6 +125,7 @@ function SidebarContent() {
                 <li key={group.id} className="w-full">
                   <Link
                     href={href}
+                    onClick={onNavigate}
                     className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? "border-transparent border-l-primary bg-[linear-gradient(90deg,rgba(196,30,58,0.25),transparent)] text-red-400"
@@ -203,7 +211,16 @@ function SidebarContent() {
 }
 
 export default function Sidebar() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setMobileOpen(false);
+  }
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <>
@@ -232,7 +249,7 @@ export default function Sidebar() {
             type="button"
             aria-label="Close navigation"
             className="absolute inset-0 bg-black/60"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobile}
           />
           <aside className="relative z-50 flex h-full w-[85%] max-w-xs flex-col border-r border-[#3d0a12]/40 bg-card sm:w-80 md:w-96">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#3d0a12]/30 px-4 sm:h-20 sm:px-6">
@@ -240,13 +257,13 @@ export default function Sidebar() {
               <button
                 type="button"
                 aria-label="Close navigation"
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMobile}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 hover:bg-card hover:text-primary"
               >
                 <FiX size={20} />
               </button>
             </div>
-            <SidebarContent />
+            <SidebarContent onNavigate={closeMobile} />
           </aside>
         </div>
       )}
