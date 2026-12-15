@@ -115,18 +115,18 @@ export const chatApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Conversation"],
     }),
-    getContacts: builder.query<Contact[], void>({
-      query: () => "/conversations/contacts",
-      transformResponse: (response: ApiResponse<ListResponse<Contact>>) =>
-        response.data.items,
-      providesTags: ["Conversation", { type: "User", id: "CONTACTS" }],
-    }),
     getCommunityGroups: builder.query<CommunityGroup[], void>({
       query: () => "/conversations/community-groups",
       transformResponse: (
         response: ApiResponse<ListResponse<CommunityGroup>>,
       ) => response.data.items,
       providesTags: ["Conversation"],
+    }),
+    getContacts: builder.query<Contact[], void>({
+      query: () => "/conversations/contacts",
+      transformResponse: (response: ApiResponse<ListResponse<Contact>>) =>
+        response.data.items,
+      providesTags: ["Conversation", { type: "User", id: "CONTACTS" }],
     }),
     joinGroup: builder.mutation<Conversation, string>({
       query: (conversationId) => ({
@@ -282,6 +282,7 @@ export const {
   useLeaveGroupMutation,
   useJoinGroupMutation,
   useGetCommunityGroupsQuery,
+  useGetContactsQuery,
   useGetMessagesQuery,
   useSendMessageMutation,
   useMarkMessageReadMutation,
