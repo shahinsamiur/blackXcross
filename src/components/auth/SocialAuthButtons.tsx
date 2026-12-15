@@ -5,6 +5,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { FiFacebook } from "react-icons/fi";
+import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/src/utils/Button";
 import {
   useFacebookLoginMutation,
@@ -80,10 +81,7 @@ export default function SocialAuthButtons({
     });
     google.accounts.id.renderButton(container, {
       type: "standard",
-      theme: "filled_black",
       size: "large",
-      text: "continue_with",
-      shape: "rectangular",
       width: Math.min(container.clientWidth, GOOGLE_BUTTON_MAX_WIDTH),
     });
   };
@@ -118,7 +116,7 @@ export default function SocialAuthButtons({
     );
   };
 
-  if (!GOOGLE_CLIENT_ID && !FACEBOOK_APP_ID) return null;
+  // if (!GOOGLE_CLIENT_ID && !FACEBOOK_APP_ID) return null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -136,11 +134,22 @@ export default function SocialAuthButtons({
             onReady={initGoogle}
           />
           <div
-            ref={googleButtonRef}
-            className={`flex justify-center ${
+            className={`group relative ${
               isBusy ? "pointer-events-none opacity-60" : ""
             }`}
-          />
+          >
+            <div
+              aria-hidden="true"
+              className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors group-hover:border-primary/40"
+            >
+              <FcGoogle size={16} />
+              Continue with Google
+            </div>
+            <div
+              ref={googleButtonRef}
+              className="absolute inset-0 flex items-center justify-center overflow-hidden opacity-0"
+            />
+          </div>
         </>
       )}
 

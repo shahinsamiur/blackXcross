@@ -5,6 +5,7 @@ import type { RootState } from "@/src/state/redux/store";
 import type {
   AddGroupMembersArgs,
   ChatSearchUser,
+  Contact,
   CommunityGroup,
   Conversation,
   CreateConversationArgs,
@@ -113,6 +114,12 @@ export const chatApi = api.injectEndpoints({
         method: "POST",
       }),
       invalidatesTags: ["Conversation"],
+    }),
+    getContacts: builder.query<Contact[], void>({
+      query: () => "/conversations/contacts",
+      transformResponse: (response: ApiResponse<ListResponse<Contact>>) =>
+        response.data.items,
+      providesTags: ["Conversation", { type: "User", id: "CONTACTS" }],
     }),
     getCommunityGroups: builder.query<CommunityGroup[], void>({
       query: () => "/conversations/community-groups",

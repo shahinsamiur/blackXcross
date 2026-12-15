@@ -48,6 +48,15 @@ export interface CommunityGroup {
   isMember: boolean;
 }
 
+export interface Contact {
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+  isOnline: boolean;
+  conversationId: string | null;
+}
+
+
 export interface CreateConversationArgs {
   participantId: string;
 }

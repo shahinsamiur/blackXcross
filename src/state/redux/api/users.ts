@@ -89,12 +89,14 @@ export const usersApi = api.injectEndpoints({
       query: (id) => ({ url: `/users/${id}/follow`, method: "POST" }),
       invalidatesTags: (result, error, id) => [
         { type: "User", id: `${id}-FOLLOWERS` },
+        { type: "User", id: "CONTACTS" },
       ],
     }),
     unfollowUser: builder.mutation<void, string>({
       query: (id) => ({ url: `/users/${id}/follow`, method: "DELETE" }),
       invalidatesTags: (result, error, id) => [
         { type: "User", id: `${id}-FOLLOWERS` },
+        { type: "User", id: "CONTACTS" },
       ],
     }),
     uploadAvatar: builder.mutation<PublicUser, { id: string; file: File }>({

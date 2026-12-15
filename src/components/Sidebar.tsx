@@ -22,6 +22,7 @@ import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
 import CreateGroupModal from "@/src/components/chat/CreateGroupModal";
 import ProfileAvatar from "@/src/components/ProfileAvatar";
+import ContactsList from "@/src/components/chat/ContactsList";
 import BrandLogo from "@/src/components/ui/BrandLogo";
 const navIcons = {
   home: FiHome,
@@ -174,9 +175,13 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
             <FiPlus size={16} />
           </button>
         </div>
-        <p className="px-1 text-sm text-gray-500">
-          This functionality is not available yet
-        </p>
+        {isAuthenticated ? (
+          <ContactsList onNavigate={onNavigate} />
+        ) : (
+          <p className="px-1 text-sm text-gray-500">
+            Log in to see your contacts.
+          </p>
+        )}
       </div>
 
       <button
