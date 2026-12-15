@@ -283,7 +283,7 @@ export default function Header() {
           <div className="flex min-w-0 flex-col gap-2 lg:order-1 w-full">
             <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 sm:gap-4  w-full">
               <Image
-                src="/image/logo.png"
+                src="/image/logo2.png"
                 alt="BLACK×CROSS"
                 className="h-24 w-auto object-contain xs:h-28 sm:h-32 md:h-36 lg:h-44"
                 width={1000}

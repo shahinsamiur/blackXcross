@@ -13,7 +13,7 @@ export default function BrandLogo({
   return (
     <Link href={href} aria-label="BLACK×CROSS home" className="block w-fit">
       <Image
-        src="/image/logo.png"
+        src="/image/logo2.png"
         alt="BLACK×CROSS"
         width={1000}
         height={800}
