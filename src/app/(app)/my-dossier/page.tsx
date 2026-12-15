@@ -19,6 +19,7 @@ import {
   useGetUserQuery,
   useGetUserCasesQuery,
 } from "../../../state/redux/api/users";
+import { useGetConversationsQuery } from "../../../state/redux/api/chat";
 
 const SkeletonCaseCard = () => (
   <div className="flex w-full min-w-0 animate-pulse flex-col gap-6 rounded-xl border border-border bg-card p-4 sm:gap-8 sm:p-5">
@@ -115,7 +116,14 @@ export default function DossierPage() {
 
   const myCaseFiles = casesData || [];
   const photo = avatarSrc(user);
-
+  const {
+    data: conversations = [],
+    isLoading: isGroupsLoading,
+    isError: isGroupsError,
+  } = useGetConversationsQuery(undefined, { skip: !userId });
+  const myGroups = conversations.filter(
+    (conversation) => conversation.type === "GROUP",
+  );
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 px-4 pb-8 sm:px-6 lg:px-8">
       <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
@@ -261,9 +269,58 @@ export default function DossierPage() {
             My Groups
           </h2>
         </div>
-        <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-gray-500">
-          This functionality is not available yet
-        </p>
+        {isGroupsLoading ? (
+          <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted">
+            Loading groups...
+          </p>
+        ) : isGroupsError ? (
+          <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted">
+            Couldn&apos;t load your groups.
+          </p>
+        ) : myGroups.length > 0 ? (
+          <ul className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {myGroups.map((group) => (
+              <li
+                key={group.id}
+                className="w-full min-w-0 justify-self-stretch"
+              >
+                <Link
+                  href={`/messages/${group.id}`}
+                  className="group flex h-full w-full flex-col items-center gap-3 rounded-xl border border-border bg-card p-5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-black/20"
+                >
+                  <ProfileAvatar
+                    src={group.avatarUrl ?? ""}
+                    alt={group.name ?? "Group"}
+                    size={72}
+                  />
+                  <span className="flex w-full min-w-0 flex-col gap-1">
+                    <span className="truncate text-base font-semibold text-foreground">
+                      {group.name ?? "Group chat"}
+                    </span>
+                    <span className="text-xs text-foreground/50">
+                      {group.participants.length}{" "}
+                      {group.participants.length === 1 ? "member" : "members"} ·{" "}
+                      {group.isPrivate ? "Private" : "Public"}
+                    </span>
+                  </span>
+                  <span className="mt-auto rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground/80 transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                    Check Inbox
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted">
+            You haven&apos;t joined any groups yet.
+            <Link
+              href="/community"
+              className="font-medium text-primary hover:opacity-80"
+            >
+              Browse the community
+            </Link>
+          </p>
+        )}
       </section>
     </div>
   );
