@@ -20,11 +20,7 @@ export default function GroupAvatar({
 }: GroupAvatarProps) {
   const label = alt ?? (name?.trim() || "Group");
 
-  if (hasAvatarImage(src)) {
-    return <ProfileAvatar src={src} alt={label} size={size} />;
-  }
-
-  return (
+  const letterAvatar = (
     <span
       role="img"
       aria-label={label}
@@ -33,5 +29,16 @@ export default function GroupAvatar({
     >
       {getGroupInitial(name)}
     </span>
+  );
+
+  if (!hasAvatarImage(src)) return letterAvatar;
+
+  return (
+    <ProfileAvatar
+      src={src}
+      alt={label}
+      size={size}
+      fallback={letterAvatar}
+    />
   );
 }

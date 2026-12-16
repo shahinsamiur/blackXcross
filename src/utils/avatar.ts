@@ -6,8 +6,6 @@ export const resolveAvatar = (src?: string | null): string =>
 const GROUP_AVATAR_COLORS = [
   "bg-primary text-foreground",
   "bg-success text-background",
-  "bg-warning text-background",
-  "bg-danger text-foreground",
 ] as const;
 
 export const hasAvatarImage = (src?: string | null): src is string =>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { DEFAULT_AVATAR } from "../utils/avatar";
 
@@ -8,13 +8,18 @@ export default function ProfileAvatar({
   src,
   alt,
   size = 44,
+  fallback,
 }: {
   src: string;
   alt: string;
   size?: number;
+  fallback?: ReactNode;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const finalSrc = !src || failedSrc === src ? DEFAULT_AVATAR : src;
+  const hasFailed = Boolean(src) && failedSrc === src;
+  const finalSrc = !src || hasFailed ? DEFAULT_AVATAR : src;
+
+  if (hasFailed && fallback) return <>{fallback}</>;
 
   return (
     <span
