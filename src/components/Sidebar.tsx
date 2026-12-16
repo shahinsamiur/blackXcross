@@ -21,7 +21,7 @@ import { IoBriefcaseSharp } from "react-icons/io5";
 import { sidebarNav } from "../_mock/blackxcross";
 import RequireAuthModal from "@/src/components/ui/RequireAuthModal";
 import CreateGroupModal from "@/src/components/chat/CreateGroupModal";
-import ProfileAvatar from "@/src/components/ProfileAvatar";
+import GroupAvatar from "@/src/components/GroupAvatar";
 import ContactsList from "@/src/components/chat/ContactsList";
 import BrandLogo from "@/src/components/ui/BrandLogo";
 const navIcons = {
@@ -52,6 +52,7 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
   );
   const [authModalTarget, setAuthModalTarget] = useState<string | null>(null);
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
+  const [contactQuery, setContactQuery] = useState("");
   const handleNavClick = (e: React.MouseEvent, href: string) => {
     if (!isAuthenticated) {
       e.preventDefault();
@@ -69,7 +70,7 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-8 overflow-y-auto px-6 py-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-6 py-6">
       <nav className="flex flex-col gap-1">
         {sidebarNav.map((item) => {
           const Icon = navIcons[item.id as keyof typeof navIcons];
@@ -133,8 +134,9 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
                         : "border-transparent text-gray-400 hover:bg-primary/10 hover:text-white"
                     }`}
                   >
-                    <ProfileAvatar
-                      src={group.avatarUrl ?? ""}
+                    <GroupAvatar
+                      src={group.avatarUrl}
+                      name={group.name}
                       alt={group.name ?? "Group"}
                       size={28}
                     />
@@ -157,26 +159,28 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
           />
           <input
             type="text"
+            value={contactQuery}
+            onChange={(e) => setContactQuery(e.target.value)}
             placeholder="Find Contacts"
-            disabled
-            className="w-full cursor-not-allowed rounded-lg border border-border bg-[#1a1a1a] py-2.5 pl-9 pr-3 text-sm text-gray-500 placeholder:text-gray-600"
+            disabled={!isAuthenticated}
+            className="w-full rounded-lg border border-border bg-[#1a1a1a] py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-gray-600 focus:border-primary/50 focus:outline-none disabled:cursor-not-allowed disabled:text-gray-500"
           />
         </label>
         <div className="flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold tracking-widest text-muted uppercase">
             My Contacts
           </h2>
-          <button
-            type="button"
+          <Link
+            href="/messages"
             aria-label="Add contact"
-            disabled
-            className="cursor-not-allowed text-gray-600"
+            onClick={(e) => handleNavClick(e, "/messages")}
+            className="text-muted hover:text-primary"
           >
             <FiPlus size={16} />
-          </button>
+          </Link>
         </div>
         {isAuthenticated ? (
-          <ContactsList onNavigate={onNavigate} />
+          <ContactsList onNavigate={onNavigate} query={contactQuery} />
         ) : (
           <p className="px-1 text-sm text-gray-500">
             Log in to see your contacts.
@@ -241,7 +245,7 @@ export default function Sidebar() {
         <BrandLogo className="h-10 w-auto" />
       </div>
 
-      <aside className="hidden w-64 shrink-0 border-r border-[#3d0a12]/40 bg-card lg:flex lg:flex-col xl:w-72">
+      <aside className="hidden w-64 shrink-0 border-r border-[#3d0a12]/40 bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col xl:w-72">
         <div className="flex h-20 items-center gap-3 border-b border-[#3d0a12]/30 px-6">
           <BrandLogo className="h-14 w-auto" />
         </div>
