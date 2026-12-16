@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { FiPlus, FiSearch } from "react-icons/fi";
 import TornCard from "../../../components/ui/TornCard";
-import ProfileAvatar from "../../../components/ProfileAvatar";
 import GroupBadge from "../../../components/GroupBadge";
 import { groups } from "../../../_mock/groups";
+import GroupAvatar from "../../../components/GroupAvatar";
 const filters = ["All", "Joined", "Public", "Private"] as const;
 type Filter = (typeof filters)[number];
 export default function GroupsPage() {
@@ -78,7 +78,7 @@ export default function GroupsPage() {
         {filtered.map((group) => (
           <TornCard key={group.id} className="flex flex-col gap-4 p-5">
             <div className="flex items-center gap-3">
-              <ProfileAvatar src={group.avatar} alt={group.name} size={44} />
+              <GroupAvatar src={group.avatar} name={group.name} size={44} />
               <div className="min-w-0">
                 <p className="truncate font-semibold text-foreground/90">
                   {group.name}

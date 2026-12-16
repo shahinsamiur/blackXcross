@@ -114,6 +114,7 @@ export default function CreateGroupModal({ onClose }: { onClose: () => void }) {
           <GroupAvatarPicker
             src={avatar?.previewUrl ?? null}
             alt="Group picture"
+            name={name}
             disabled={isLoading}
             onSelect={handleAvatarSelect}
             onError={setError}

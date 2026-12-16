@@ -4,10 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { FiPlus, FiSearch } from "react-icons/fi";
-import ProfileAvatar from "./ProfileAvatar";
 import GroupBadge from "./GroupBadge";
 import { joinedGroups } from "../_mock/groups";
-
+import GroupAvatar from "./GroupAvatar";
 export default function GroupsSidebar() {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
@@ -60,7 +59,7 @@ export default function GroupsSidebar() {
                     : "border-border/70 text-foreground/80 hover:bg-card"
                 }`}
               >
-                <ProfileAvatar src={group.avatar} alt={group.name} size={32} />
+                <GroupAvatar src={group.avatar} name={group.name} size={32} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">
                     {group.name}

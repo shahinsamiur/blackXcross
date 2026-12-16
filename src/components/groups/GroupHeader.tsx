@@ -1,11 +1,11 @@
-import ProfileAvatar from "../ProfileAvatar";
+import GroupAvatar from "../GroupAvatar";
 import GroupBadge from "../GroupBadge";
 import type { Group } from "../../_mock/groups";
 export default function GroupHeader({ group }: { group: Group }) {
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="flex items-center gap-4">
-        <ProfileAvatar src={group.avatar} alt={group.name} size={64} />
+        <GroupAvatar src={group.avatar} name={group.name} size={64} />
         <div>
           <h1 className="font-display text-xl text-foreground/90 sm:text-2xl">
             {group.name}

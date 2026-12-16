@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { FiArrowLeft, FiInfo } from "react-icons/fi";
 import type { RootState } from "@/src/state/redux/store";
+import GroupAvatar from "../GroupAvatar";
 import {
   useGetConversationsQuery,
   useGetMessagesQuery,
@@ -108,8 +109,9 @@ export default function MessageThread() {
               onClick={() => setIsInfoOpen(true)}
               className="group flex min-w-0 flex-1 items-center gap-3 text-left"
             >
-              <ProfileAvatar
-                src={conversation.avatarUrl ?? DEFAULT_AVATAR}
+              <GroupAvatar
+                src={conversation.avatarUrl}
+                name={conversation.name}
                 alt={conversation.name ?? "Group"}
                 size={36}
               />

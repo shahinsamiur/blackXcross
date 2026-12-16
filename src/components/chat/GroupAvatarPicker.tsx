@@ -3,11 +3,12 @@
 import { useRef } from "react";
 import { FiCamera } from "react-icons/fi";
 import { validateImageFile } from "@/src/utils/chat";
-import ProfileAvatar from "../ProfileAvatar";
+import GroupAvatar from "../GroupAvatar";
 
 interface GroupAvatarPickerProps {
   src: string | null;
   alt: string;
+  name?: string | null;
   size?: number;
   disabled?: boolean;
   onSelect: (file: File) => void;
@@ -17,6 +18,7 @@ interface GroupAvatarPickerProps {
 export default function GroupAvatarPicker({
   src,
   alt,
+  name,
   size = 72,
   disabled = false,
   onSelect,
@@ -39,7 +41,7 @@ export default function GroupAvatarPicker({
 
   return (
     <div className="relative shrink-0">
-      <ProfileAvatar src={src ?? ""} alt={alt} size={size} />
+      <GroupAvatar src={src} name={name} alt={alt} size={size} />
       <input
         ref={inputRef}
         type="file"

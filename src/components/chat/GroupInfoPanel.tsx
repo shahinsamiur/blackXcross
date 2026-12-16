@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { FiGlobe, FiLock, FiX } from "react-icons/fi";
 import type { RootState } from "@/src/state/redux/store";
+import GroupAvatar from "../GroupAvatar";
 import {
   useAddGroupMembersMutation,
   useDeleteGroupChatMutation,
@@ -257,13 +258,15 @@ export default function GroupInfoPanel({
                 <GroupAvatarPicker
                   src={conversation.avatarUrl}
                   alt={conversation.name ?? "Group picture"}
+                  name={conversation.name}
                   disabled={isBusy}
                   onSelect={handleAvatarSelect}
                   onError={setError}
                 />
               ) : (
-                <ProfileAvatar
-                  src={conversation.avatarUrl ?? ""}
+                <GroupAvatar
+                  src={conversation.avatarUrl}
+                  name={conversation.name}
                   alt={conversation.name ?? "Group picture"}
                   size={72}
                 />

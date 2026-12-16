@@ -15,7 +15,7 @@ import CreateGroupModal from "./CreateGroupModal";
 import PresenceDot from "./PresenceDot";
 import UserSearch from "./UserSearch";
 import { DEFAULT_AVATAR } from "@/src/utils/avatar";
-
+import GroupAvatar from "../GroupAvatar";
 export default function ConversationList() {
   const { conversationId: activeId } = useParams<{ conversationId?: string }>();
   const userId = useSelector((state: RootState) => state.auth.user?.id);
@@ -107,11 +107,20 @@ export default function ConversationList() {
                   conversation.id === activeId ? "bg-background" : ""
                 }`}
               >
-                <ProfileAvatar
-                  src={avatarSrc ?? DEFAULT_AVATAR}
-                  alt={title}
-                  size={40}
-                />
+                {isGroup ? (
+                  <GroupAvatar
+                    src={conversation.avatarUrl}
+                    name={conversation.name}
+                    alt={title}
+                    size={40}
+                  />
+                ) : (
+                  <ProfileAvatar
+                    src={avatarSrc ?? DEFAULT_AVATAR}
+                    alt={title}
+                    size={40}
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 truncate text-sm font-medium text-foreground/90">
