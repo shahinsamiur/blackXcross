@@ -70,7 +70,7 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-6 py-6">
+    <div className="sidebar-scroll flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-6 py-6">
       <nav className="flex flex-col gap-1">
         {sidebarNav.map((item) => {
           const Icon = navIcons[item.id as keyof typeof navIcons];
