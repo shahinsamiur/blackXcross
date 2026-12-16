@@ -13,6 +13,7 @@ import { useLoginMutation } from "../../../../state/redux/api/auth";
 import { setCredentials } from "../../../../state/redux/slices/authSlice";
 import PasswordInput from "../../../../components/ui/PasswordInput";
 import SocialAuthButtons from "../../../../components/auth/SocialAuthButtons";
+import { getErrorMessage } from "../../../../utils/apiError";
 const initialValues = { email: "", password: "" };
 function LoginContent() {
   const router = useRouter();
@@ -38,16 +39,17 @@ function LoginContent() {
       dispatch(setCredentials({ user: result.user }));
       const redirectPath = searchParams.get("redirect") || "/";
       router.push(redirectPath);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof yup.ValidationError) {
         const fieldErrors: Record<string, string> = {};
-        err.inner.forEach((e: any) => {
+        err.inner.forEach((e) => {
           if (e.path) fieldErrors[e.path] = e.message;
         });
         setMultipleErrors(fieldErrors);
       } else {
-        const errorMessage = err.data?.message || err.message || "Invalid email or password.";
-        setMultipleErrors({ general: errorMessage });
+        setMultipleErrors({
+          general: getErrorMessage(err, "Invalid email or password."),
+        });
       }
     }
   };

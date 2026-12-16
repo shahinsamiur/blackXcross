@@ -1,6 +1,6 @@
 import ProfileAvatar from "./ProfileAvatar";
 import {
-  getGroupAvatarColor,
+  GROUP_AVATAR_CLASS,
   getGroupInitial,
   hasAvatarImage,
 } from "../utils/avatar";
@@ -24,7 +24,7 @@ export default function GroupAvatar({
     <span
       role="img"
       aria-label={label}
-      className={`flex shrink-0 select-none items-center justify-center rounded-full font-semibold ring-1 ring-primary/30 ${getGroupAvatarColor(name)}`}
+      className={`flex shrink-0 select-none items-center justify-center rounded-full font-semibold ring-1 ring-primary/30 ${GROUP_AVATAR_CLASS}`}
       style={{ width: size, height: size, fontSize: size * 0.45 }}
     >
       {getGroupInitial(name)}

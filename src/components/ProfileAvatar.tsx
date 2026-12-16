@@ -2,7 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import { DEFAULT_AVATAR } from "../utils/avatar";
+import {
+  GROUP_AVATAR_CLASS,
+  getGroupInitial,
+  hasAvatarImage,
+} from "../utils/avatar";
 
 export default function ProfileAvatar({
   src,
@@ -16,10 +20,23 @@ export default function ProfileAvatar({
   fallback?: ReactNode;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const hasFailed = Boolean(src) && failedSrc === src;
-  const finalSrc = !src || hasFailed ? DEFAULT_AVATAR : src;
 
-  if (hasFailed && fallback) return <>{fallback}</>;
+  if (!hasAvatarImage(src) || failedSrc === src) {
+    return (
+      <>
+        {fallback ?? (
+          <span
+            role="img"
+            aria-label={alt}
+            className={`flex shrink-0 select-none items-center justify-center rounded-full font-semibold ring-1 ring-primary/30 ${GROUP_AVATAR_CLASS}`}
+            style={{ width: size, height: size, fontSize: size * 0.45 }}
+          >
+            {getGroupInitial(alt)}
+          </span>
+        )}
+      </>
+    );
+  }
 
   return (
     <span
@@ -27,7 +44,7 @@ export default function ProfileAvatar({
       style={{ width: size, height: size }}
     >
       <Image
-        src={finalSrc}
+        src={src}
         alt={alt}
         fill
         unoptimized

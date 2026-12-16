@@ -13,9 +13,13 @@ import PresenceDot from "@/src/components/chat/PresenceDot";
 
 interface ContactsListProps {
   onNavigate?: () => void;
+  query?: string;
 }
 
-export default function ContactsList({ onNavigate }: ContactsListProps) {
+export default function ContactsList({
+  onNavigate,
+  query = "",
+}: ContactsListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const {
@@ -60,7 +64,9 @@ export default function ContactsList({ onNavigate }: ContactsListProps) {
   }
 
   if (isError) {
-    return <p className="px-1 text-sm text-gray-500">Couldn&apos;t load contacts.</p>;
+    return (
+      <p className="px-1 text-sm text-gray-500">Couldn&apos;t load contacts.</p>
+    );
   }
 
   if (contacts.length === 0) {
@@ -71,10 +77,21 @@ export default function ContactsList({ onNavigate }: ContactsListProps) {
     );
   }
 
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleContacts = normalizedQuery
+    ? contacts.filter((contact) =>
+        contact.username.toLowerCase().includes(normalizedQuery),
+      )
+    : contacts;
+
+  if (visibleContacts.length === 0) {
+    return <p className="px-1 text-sm text-gray-500">No contacts found.</p>;
+  }
+
   return (
     <>
       <ul className="flex w-full flex-col gap-1">
-        {contacts.map((contact) => {
+        {visibleContacts.map((contact) => {
           const isActive =
             contact.conversationId !== null &&
             pathname === `/messages/${contact.conversationId}`;

@@ -17,8 +17,8 @@ type RefreshOutcome = "ok" | "unauthorized" | "failed";
 let refreshPromise: Promise<RefreshOutcome> | null = null;
 
 const refreshSession = async (
-  api: any,
-  extraOptions: any,
+  api: Parameters<typeof rawBaseQuery>[1],
+  extraOptions: Parameters<typeof rawBaseQuery>[2],
 ): Promise<RefreshOutcome> => {
   if (!refreshPromise) {
     refreshPromise = (async (): Promise<RefreshOutcome> => {
@@ -41,7 +41,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  let result = await rawBaseQuery(args, api, extraOptions);
+  const result = await rawBaseQuery(args, api, extraOptions);
   if (result.error?.status !== 401) return result;
 
   const url = typeof args === "string" ? args : args.url;
