@@ -8,7 +8,7 @@ import { Button } from "../../../../utils/Button";
 import { useFormErrors } from "../../../../hooks/useFormErrors";
 import { forgotPasswordSchema } from "../../../../validations/forgotPassword.schema";
 import { useForgotPasswordMutation } from "../../../../state/redux/api/auth";
-
+import { getErrorMessage } from "../../../../utils/apiError";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -29,17 +29,17 @@ export default function ForgotPasswordPage() {
 
       await forgotPassword({ email }).unwrap();
       setSent(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof yup.ValidationError) {
         const fieldErrors: Record<string, string> = {};
-        err.inner.forEach((e: any) => {
+        err.inner.forEach((e) => {
           if (e.path) fieldErrors[e.path] = e.message;
         });
         setMultipleErrors(fieldErrors);
       } else {
-        const errorMessage =
-          err.data?.message || err.message || "Failed to send reset link.";
-        setMultipleErrors({ email: errorMessage });
+        setMultipleErrors({
+          email: getErrorMessage(err, "Failed to send reset link."),
+        });
       }
     }
   };

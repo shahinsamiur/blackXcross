@@ -9,7 +9,7 @@ import { useFormErrors } from "../../../../hooks/useFormErrors";
 import { resetPasswordSchema } from "../../../../validations/resetPassword.schema";
 import { useResetPasswordMutation } from "../../../../state/redux/api/auth";
 import PasswordInput from "../../../../components/ui/PasswordInput";
-
+import { getErrorMessage } from "../../../../utils/apiError";
 const initialValues = { password: "", confirmPassword: "" };
 
 function ResetPasswordContent() {
@@ -35,16 +35,17 @@ function ResetPasswordContent() {
       clearAllErrors();
       await resetPassword({ ...values, token }).unwrap();
       router.push("/auth/login");
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof yup.ValidationError) {
         const fieldErrors: Record<string, string> = {};
-        err.inner.forEach((e: any) => {
+        err.inner.forEach((e) => {
           if (e.path) fieldErrors[e.path] = e.message;
         });
         setMultipleErrors(fieldErrors);
       } else {
-        const errorMessage = err.data?.message || err.message || "Failed to reset password.";
-        setMultipleErrors({ general: errorMessage });
+        setMultipleErrors({
+          general: getErrorMessage(err, "Failed to reset password."),
+        });
       }
     }
   };

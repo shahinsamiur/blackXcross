@@ -11,7 +11,7 @@ import { registerSchema } from "../../../../validations/register.schema";
 import { useRegisterMutation } from "../../../../state/redux/api/auth";
 import PasswordInput from "../../../../components/ui/PasswordInput";
 import SocialAuthButtons from "../../../../components/auth/SocialAuthButtons";
-
+import { getErrorMessage } from "../../../../utils/apiError";
 const initialValues = {
   name: "",
   email: "",
@@ -37,15 +37,15 @@ export default function RegisterPage() {
       clearAllErrors();
       await register(values).unwrap();
       router.push("/auth/login");
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof yup.ValidationError) {
         const fieldErrors: Record<string, string> = {};
-        err.inner.forEach((e: any) => {
+        err.inner.forEach((e) => {
           if (e.path) fieldErrors[e.path] = e.message;
         });
         setMultipleErrors(fieldErrors);
       } else {
-        const errorMessage = err.data?.message || err.message || "Registration failed.";
+        const errorMessage = getErrorMessage(err, "Registration failed.");
         if (errorMessage.toLowerCase().includes("email")) {
           setMultipleErrors({ email: errorMessage });
         } else {
