@@ -40,32 +40,42 @@ const cinzel = Cinzel({
   variable: "--font-cinzel",
 });
 
+const SITE_NAME = "Black Cross";
+const SITE_URL = "https://blackcross.net";
+
 export const metadata: Metadata = {
-  title: "BlackXCross",
+  title: SITE_NAME,
   description: "BlackXCross",
 
   openGraph: {
-    title: "BlackXCross",
+    title: SITE_NAME,
     description: "BlackXCross",
-    siteName: "BlackXCross",
-    url: "https://blackcross.net",
+    siteName: SITE_NAME,
+    url: SITE_URL,
     type: "website",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "BlackXCross",
+        alt: SITE_NAME,
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "BlackXCross",
+    title: SITE_NAME,
     description: "BlackXCross",
     images: ["/og-image.png"],
   },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
 };
 
 export default function RootLayout({
@@ -79,6 +89,10 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${manrope.variable} ${plexMono.variable} ${leagueGothic.variable} ${cinzel.variable}`}
     >
       <body className="font-body antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <StateWraper>
           <AuthInitializer />
           {children}
