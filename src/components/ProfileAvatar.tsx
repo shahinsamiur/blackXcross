@@ -50,7 +50,7 @@ export default function ProfileAvatar({
         unoptimized
         sizes={`${size}px`}
         onError={() => setFailedSrc(src)}
-        className="object-cover grayscale contrast-125"
+        className="object-cover object-[30%_center] grayscale contrast-125"
       />
       <span
         aria-hidden
