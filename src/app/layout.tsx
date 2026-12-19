@@ -40,13 +40,15 @@ const cinzel = Cinzel({
   variable: "--font-cinzel",
 });
 
-const SITE_NAME = "Black Cross";
+const SITE_NAME = "BlackXCross";
 const SITE_URL = "https://blackcross.net";
 
 export const metadata: Metadata = {
   title: SITE_NAME,
   description: "BlackXCross",
-
+  verification: {
+    google: "bXkFcS_l_MrKOvFNsBJgLOv9lP538TDJzBzvt-ovbNo",
+  },
   openGraph: {
     title: SITE_NAME,
     description: "BlackXCross",
