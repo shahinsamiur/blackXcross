@@ -152,7 +152,7 @@ export default function SocialAuthButtons({
           </div>
         </>
       )}
-
+      {/*
       {FACEBOOK_APP_ID && (
         <>
           <Script
@@ -171,6 +171,7 @@ export default function SocialAuthButtons({
           </Button>
         </>
       )}
+        */}
     </div>
   );
 }
