@@ -3,7 +3,18 @@ import Image from "next/image";
 import { FiArrowLeft, FiArchive } from "react-icons/fi";
 import GrungeOverlay from "../../components/GrungeOverlay";
 import AuthWrapper from "../../components/AuthWrapper";
+import type { Metadata } from "next";
 
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
+};
 export default function AuthLayout({
   children,
 }: {

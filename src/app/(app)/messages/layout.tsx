@@ -1,5 +1,16 @@
 import ConversationList from "../../../components/chat/ConversationList";
-
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Messages",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
+};
 export default function MessagesLayout({
   children,
 }: {

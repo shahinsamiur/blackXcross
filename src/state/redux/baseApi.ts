@@ -21,6 +21,7 @@ const refreshSession = async (
   extraOptions: Parameters<typeof rawBaseQuery>[2],
 ): Promise<RefreshOutcome> => {
   if (!refreshPromise) {
+    
     refreshPromise = (async (): Promise<RefreshOutcome> => {
       const result = await rawBaseQuery(
         { url: "/auth/refresh", method: "POST" },

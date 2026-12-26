@@ -44,14 +44,39 @@ const SITE_NAME = "BlackCross";
 const SITE_URL = "https://blackcross.net";
 
 export const metadata: Metadata = {
-  title: SITE_NAME,
-  description: "BlackCross",
+  metadataBase: new URL(SITE_URL),
+
+  title: {
+    default: "BlackCross | Explore Cases, Investigations & Theories",
+    template: "%s | BlackCross",
+  },
+
+  description:
+    "Explore documented cases, ongoing investigations, community theories, and evidence on BlackCross. Discover cases, share information, and uncover the truth.",
+
+  applicationName: SITE_NAME,
+  category: "Community",
+
   verification: {
     google: "bXkFcS_l_MrKOvFNsBJgLOv9lP538TDJzBzvt-ovbNo",
   },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
   openGraph: {
-    title: SITE_NAME,
-    description: "BlackCross",
+    title: "BlackCross | Explore Cases & Investigations",
+    description:
+      "Discover documented cases, investigations, evidence, and community theories on BlackCross.",
     siteName: SITE_NAME,
     url: SITE_URL,
     type: "website",
@@ -60,16 +85,25 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: SITE_NAME,
+        alt: "BlackCross — Explore Cases and Investigations",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME,
-    description: "BlackXCross",
+    title: "BlackCross | Explore Cases & Investigations",
+    description:
+      "Discover documented cases, investigations, evidence, and community theories.",
     images: ["/og-image.png"],
+  },
+
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 

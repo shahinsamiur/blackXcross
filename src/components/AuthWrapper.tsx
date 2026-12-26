@@ -1,7 +1,8 @@
+
 "use client";
 
 import { Suspense, useEffect } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import type { RootState } from "../state/redux/store";
 import { Skeleton } from "./ui/Skeleton";
@@ -14,6 +15,7 @@ interface AuthWrapperProps {
 const PUBLIC_ROUTE_PATTERNS: RegExp[] = [
   /^\/$/,
   /^\/archives$/,
+  /^\/community$/,
   /^\/cases\/(?!create$|drafts$)[^/]+$/,
 ];
 
@@ -31,26 +33,49 @@ function LoadingFallback() {
 function AuthWrapperInner({ children, mode }: AuthWrapperProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const status = useSelector((state: RootState) => state.auth.status);
+
+  const status = useSelector(
+    (state: RootState) => state.auth.status,
+  );
+
   const isPublic = isPublicRoute(pathname);
+  const isPending = status === "idle" || status === "loading";
 
   useEffect(() => {
-    if (mode === "protected" && !isPublic && status === "unauthenticated") {
-      router.replace(`/auth/login?redirect=${encodeURIComponent(pathname)}`);
+    if (
+      mode === "protected" &&
+      !isPublic &&
+      status === "unauthenticated"
+    ) {
+      router.replace(
+        `/auth/login?redirect=${encodeURIComponent(pathname)}`,
+      );
     }
+
     if (mode === "auth" && status === "authenticated") {
-      const redirect = searchParams.get("redirect") || "/";
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect") || "/";
       router.replace(redirect);
     }
-  }, [status, mode, isPublic, pathname, searchParams, router]);
+  }, [status, mode, isPublic, pathname, router]);
 
-  const isPending = status === "idle" || status === "loading";
-  const blockedForProtected =
-    mode === "protected" && !isPublic && status !== "authenticated";
-  const blockedForAuth = mode === "auth" && status === "authenticated";
+  // Public pages must not wait for authentication.
+  if (mode === "protected" && isPublic) {
+    return <>{children}</>;
+  }
 
-  if (isPending || blockedForProtected || blockedForAuth) {
+  if (isPending) {
+    return <LoadingFallback />;
+  }
+
+  if (
+    mode === "protected" &&
+    status !== "authenticated"
+  ) {
+    return <LoadingFallback />;
+  }
+
+  if (mode === "auth" && status === "authenticated") {
     return <LoadingFallback />;
   }
 

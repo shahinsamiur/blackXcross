@@ -16,6 +16,12 @@ export interface DashboardCase {
   imageUrl?: string | null;
   author: DashboardAuthor;
   createdAt: string;
+
+  name?: string;
+  location?: string;
+  summary?: string;
+  description?: string;
+  details?: string;
 }
 
 export interface DashboardTheory {
